@@ -14,7 +14,7 @@ import {
   writeBatch,
   type DocumentData,
   type Query,
-} from 'firebase/firestore';
+} from '@react-native-firebase/firestore';
 import { useEffect, useState } from 'react';
 
 import { auth, db } from './firebase';

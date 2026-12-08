@@ -1,4 +1,4 @@
-import type { Timestamp } from 'firebase/firestore';
+import type { Timestamp } from '@react-native-firebase/firestore';
 
 /** Um período do expediente do evento (ex.: sábado das 18:00 às 22:00). */
 export type ScheduleSlot = {

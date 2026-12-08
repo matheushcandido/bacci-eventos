@@ -5,16 +5,21 @@ import {
   signInWithCredential,
   signOut as firebaseSignOut,
   type User,
-} from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+} from '@react-native-firebase/auth';
+import { doc, getDoc } from '@react-native-firebase/firestore';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import googleServices from '../../google-services.json';
 import { auth, db } from './firebase';
 
-GoogleSignin.configure({
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || undefined,
-});
+// O login Google precisa do "ID do cliente da Web" (client_type 3), que já vem
+// no google-services.json baixado do Firebase. No iOS o ID do cliente iOS é
+// lido automaticamente do GoogleService-Info.plist.
+const webClientId = googleServices.client
+  .flatMap((c) => c.oauth_client ?? [])
+  .find((o) => o.client_type === 3)?.client_id;
+
+GoogleSignin.configure({ webClientId });
 
 type AuthState = {
   user: User | null;

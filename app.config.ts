@@ -1,10 +1,5 @@
 import type { ExpoConfig } from 'expo/config';
 
-// Esquema de URL do iOS para o login Google (o "iOS URL scheme" do cliente OAuth iOS).
-// Defina GOOGLE_IOS_URL_SCHEME no arquivo .env antes de gerar o build de iOS.
-const iosUrlScheme =
-  process.env.GOOGLE_IOS_URL_SCHEME ?? 'com.googleusercontent.apps.CONFIGURE-ME';
-
 const config: ExpoConfig = {
   name: 'Bacci Eventos',
   slug: 'bacci-eventos',
@@ -17,9 +12,13 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'com.bacci.eventos',
+    // Baixado do console do Firebase (app iOS).
+    googleServicesFile: './GoogleService-Info.plist',
   },
   android: {
     package: 'com.bacci.eventos',
+    // Baixado do console do Firebase (app Android).
+    googleServicesFile: './google-services.json',
     adaptiveIcon: {
       backgroundColor: '#E6F4FE',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -33,7 +32,12 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
-    ['@react-native-google-signin/google-signin', { iosUrlScheme }],
+    '@react-native-firebase/app',
+    '@react-native-firebase/auth',
+    // Sem opções: o plugin lê os arquivos do Firebase acima.
+    '@react-native-google-signin/google-signin',
+    // O SDK nativo do Firebase no iOS exige frameworks estáticos.
+    ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
     [
       'expo-image-picker',
       {

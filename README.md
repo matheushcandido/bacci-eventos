@@ -2,7 +2,7 @@
 
 App Android e iOS para administrar os eventos da igreja e as lanchonetes de cada evento.
 
-Feito com **React Native (Expo SDK 58 + Expo Router)** e **Firebase (Authentication + Firestore)**, usando só planos gratuitos.
+Feito com **React Native (Expo SDK 58 + Expo Router)** e **Firebase (Authentication + Firestore)** pelo SDK nativo [`@react-native-firebase`](https://rnfirebase.io), usando só planos gratuitos.
 
 ## Funcionalidades
 
@@ -29,23 +29,14 @@ Com poucos eventos isso cabe com folga na cota gratuita (1 GB armazenado e 10 GB
 3. **Firestore Database**: crie o banco (modo produção, região `southamerica-east1`).
 4. **Firestore > Regras**: cole o conteúdo de [`firestore.rules`](firestore.rules) e publique (ou rode `npx firebase-tools deploy --only firestore:rules`).
 5. **Configurações do projeto > Seus apps**:
-   - Adicione um app **Web** e copie os valores do `firebaseConfig`.
-   - Adicione um app **Android** com o pacote `com.bacci.eventos` e a **impressão digital SHA-1** da chave que assina o app (veja abaixo). Sem a SHA-1 o login Google falha no Android com `DEVELOPER_ERROR`.
-   - Adicione um app **iOS** com o bundle ID `com.bacci.eventos`. Baixe o `GoogleService-Info.plist` só para copiar dois valores: `CLIENT_ID` e `REVERSED_CLIENT_ID`.
+   - Adicione um app **Android** com o pacote `com.bacci.eventos` e a **impressão digital SHA-1** da chave que assina o app (veja abaixo). Sem a SHA-1 o login Google falha no Android com `DEVELOPER_ERROR`. Baixe o `google-services.json`.
+   - Adicione um app **iOS** com o bundle ID `com.bacci.eventos` e baixe o `GoogleService-Info.plist`.
+   - Coloque os dois arquivos na raiz do projeto. Eles não são segredo (quem protege os dados são as regras do Firestore) e ficam no repositório para o EAS conseguir fazer o build. **Baixe o `google-services.json` de novo sempre que adicionar uma SHA-1**, porque é ele que leva o ID do cliente usado no login Google.
 6. **Libere o primeiro acesso**: em **Firestore > Iniciar coleção**, crie a coleção `allowlist` com um documento cujo **ID é o seu e-mail Google em minúsculas** (ex.: `voce@gmail.com`) e qualquer campo (ex.: `admin: true`). Depois disso você libera as outras pessoas pelo próprio app, na tela Conta.
 
-### 2. Variáveis de ambiente
+### 2. Configuração do app
 
-Copie `.env.example` para `.env` e preencha:
-
-| Variável | De onde vem |
-| --- | --- |
-| `EXPO_PUBLIC_FIREBASE_*` | `firebaseConfig` do app Web |
-| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Authentication > Google > "Configuração do SDK da Web" > ID do cliente da Web |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | `CLIENT_ID` do `GoogleService-Info.plist` |
-| `GOOGLE_IOS_URL_SCHEME` | `REVERSED_CLIENT_ID` do `GoogleService-Info.plist` |
-
-Para builds no EAS, cadastre as mesmas variáveis com `npx eas-cli@latest env:create` (o `.env` não é enviado, pois está no `.gitignore`).
+Não há `.env`: o SDK nativo lê tudo dos dois arquivos acima, e o app pega o "ID do cliente da Web" para o login Google direto do `google-services.json`.
 
 ### 3. Rodar no celular
 
@@ -82,7 +73,7 @@ src/
     login.tsx, unauthorized.tsx
   components/           componentes visuais e tema
   lib/
-    firebase.ts         inicialização do Firebase
+    firebase.ts         acesso ao Firebase (SDK nativo)
     auth.tsx            login Google + checagem da lista de acesso
     data.ts             leitura/escrita no Firestore
     reports.ts          cálculo dos relatórios
