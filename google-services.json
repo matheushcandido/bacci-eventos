@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "732067327691",
+    "project_id": "bacci-eventos",
+    "storage_bucket": "bacci-eventos.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:732067327691:android:92e3fa095a183c8d6af54e",
+        "android_client_info": {
+          "package_name": "com.bacci.eventos"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "732067327691-bhfkg8s5fd3utlu4a5qqed3i32pqjgis.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bacci.eventos",
+            "certificate_hash": "5f9741eea4c3ee11d288cb2f0afda4cf25a78dc0"
+          }
+        },
+        {
+          "client_id": "732067327691-fv83ejabblq84abva6cd762jfek1kump.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9fRACzHOTIDGyn6owfkJBjtmZVC3LwhA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "732067327691-fv83ejabblq84abva6cd762jfek1kump.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "732067327691-hd5nrs9and8e68b2onpssmjb971dg9sa.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bacci.eventos"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

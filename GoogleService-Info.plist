@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>732067327691-hd5nrs9and8e68b2onpssmjb971dg9sa.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.732067327691-hd5nrs9and8e68b2onpssmjb971dg9sa</string>
+	<key>API_KEY</key>
+	<string>AIzaSyCNG9Gri-Gok1o7u2LCT9YKuPsTic7_B6I</string>
+	<key>GCM_SENDER_ID</key>
+	<string>732067327691</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.bacci.eventos</string>
+	<key>PROJECT_ID</key>
+	<string>bacci-eventos</string>
+	<key>STORAGE_BUCKET</key>
+	<string>bacci-eventos.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:732067327691:ios:f8c52a02a636ce036af54e</string>
+</dict>
+</plist>
