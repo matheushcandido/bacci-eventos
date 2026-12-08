@@ -8,6 +8,7 @@ const iosUrlScheme =
 const config: ExpoConfig = {
   name: 'Bacci Eventos',
   slug: 'bacci-eventos',
+  owner: 'matheushcandido2',
   scheme: 'bacci-eventos',
   version: '1.0.0',
   orientation: 'portrait',
@@ -26,6 +27,9 @@ const config: ExpoConfig = {
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+  },
+  extra: {
+    eas: { projectId: 'e42e278d-b26c-4890-a57b-5d6ef6616a88' },
   },
   plugins: [
     'expo-router',
