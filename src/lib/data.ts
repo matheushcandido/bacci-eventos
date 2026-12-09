@@ -133,12 +133,13 @@ export async function deleteProduct(id: string) {
 
 export async function createSale(data: Omit<Sale, 'id' | 'createdAt' | 'createdBy' | 'createdByName'>) {
   const user = auth.currentUser;
-  await addDoc(collection(db, COLLECTIONS.sales), {
+  const ref = await addDoc(collection(db, COLLECTIONS.sales), {
     ...data,
     createdAt: serverTimestamp(),
     createdBy: user?.uid ?? null,
     createdByName: user?.displayName ?? user?.email ?? '',
   });
+  return ref.id;
 }
 
 export async function deleteSale(id: string) {
