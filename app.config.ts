@@ -32,6 +32,8 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    // Precisa vir antes dos plugins do Firebase (ver o arquivo do plugin).
+    ['./plugins/withFirebaseBom.js', { bom: '34.19.0' }],
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     // Sem opções: o plugin lê os arquivos do Firebase acima.
