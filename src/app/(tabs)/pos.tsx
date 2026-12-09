@@ -2,17 +2,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { PrinterCard } from '../../components/printer-card';
 import { colors, spacing } from '../../components/theme';
 import { Button, Card, Chip, Empty, Field, Loading, Muted, Row, Screen, SectionTitle } from '../../components/ui';
-import { createSale, deleteSale, useProducts, useSales, useSnackBars } from '../../lib/data';
+import { createSale, deleteSale, useEvents, useProducts, useSales, useSnackBars } from '../../lib/data';
 import { formatMoney, formatTime, parseMoney } from '../../lib/format';
-import { PAYMENT_LABELS, type PaymentMethod } from '../../lib/types';
+import { printSaleTickets, printingSupported, usePrinterSettings } from '../../lib/printer';
+import { PAYMENT_LABELS, type PaymentMethod, type Sale, type SaleItem } from '../../lib/types';
 
 const LAST_SNACKBAR_KEY = 'pdv:lastSnackBarId';
 
 export default function PosScreen() {
   const { data: snackBars, loading: loadingSnackBars } = useSnackBars();
   const { data: products } = useProducts();
+  const { data: events } = useEvents();
+  const printerSettings = usePrinterSettings();
+  const printEnabled = printingSupported && printerSettings.enabled;
   const [snackBarId, setSnackBarId] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [payment, setPayment] = useState<PaymentMethod>('dinheiro');
@@ -61,16 +66,55 @@ export default function PosScreen() {
     }
     setSaving(true);
     try {
-      await createSale({ snackBarId: snackBar.id, eventId: snackBar.eventId, items, totalCents, paymentMethod: payment });
+      const saleId = await createSale({ snackBarId: snackBar.id, eventId: snackBar.eventId, items, totalCents, paymentMethod: payment });
       setCart({});
       setReceived('');
       setPayment('dinheiro');
-      Alert.alert('Venda registrada', change && change > 0 ? `Troco: ${formatMoney(change)}` : formatMoney(totalCents));
+      const summary = change && change > 0 ? `Troco: ${formatMoney(change)}` : formatMoney(totalCents);
+      if (printEnabled) {
+        printTickets(saleId, snackBar.eventId, snackBar.name, items, new Date(), summary);
+      } else {
+        Alert.alert('Venda registrada', summary);
+      }
     } catch (e) {
       Alert.alert('Erro ao registrar venda', e instanceof Error ? e.message : String(e));
     } finally {
       setSaving(false);
     }
+  };
+
+  /** Imprime um ticket por unidade. Se falhar, a venda continua salva e dá para tentar de novo. */
+  const printTickets = async (
+    saleId: string,
+    eventId: string | null,
+    snackBarName: string,
+    saleItems: SaleItem[],
+    date: Date,
+    summary?: string,
+  ) => {
+    const eventName = events.find((e) => e.id === eventId)?.name ?? null;
+    try {
+      await printSaleTickets(saleItems, { saleId, eventName, snackBarName, date });
+      if (summary) Alert.alert('Venda registrada', summary);
+    } catch (e) {
+      Alert.alert(
+        summary ? 'Venda registrada, mas os tickets não imprimiram' : 'Falha na impressão',
+        `${summary ? `${summary}\n\n` : ''}${e instanceof Error ? e.message : String(e)}`,
+        [
+          { text: 'Agora não', style: 'cancel' },
+          { text: 'Tentar de novo', onPress: () => printTickets(saleId, eventId, snackBarName, saleItems, date) },
+        ],
+      );
+    }
+  };
+
+  const reprint = (s: Sale) => {
+    const name = snackBars.find((b) => b.id === s.snackBarId)?.name ?? '';
+    const units = s.items.reduce((n, i) => n + i.quantity, 0);
+    Alert.alert('Reimprimir tickets', `Imprimir de novo os ${units} ticket(s) desta venda?`, [
+      { text: 'Voltar', style: 'cancel' },
+      { text: 'Imprimir', onPress: () => printTickets(s.id, s.eventId, name, s.items, s.createdAt?.toDate() ?? new Date()) },
+    ]);
   };
 
   const recent = [...sales]
@@ -94,6 +138,7 @@ export default function PosScreen() {
 
   return (
     <Screen>
+      <PrinterCard />
       <SectionTitle>Lanchonete</SectionTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {snackBars.map((s) => (
@@ -165,12 +210,19 @@ export default function PosScreen() {
               {recent.map((s) => (
                 <Card key={s.id} style={{ padding: spacing.md }}>
                   <Row style={{ justifyContent: 'space-between' }}>
-                    <Text style={{ fontWeight: '600', color: colors.text }}>
+                    <Text style={{ flex: 1, fontWeight: '600', color: colors.text }}>
                       {s.createdAt ? formatTime(s.createdAt.toDate()) : 'agora'} · {formatMoney(s.totalCents)} · {PAYMENT_LABELS[s.paymentMethod]}
                     </Text>
-                    <Pressable hitSlop={8} onPress={() => cancelSale(s.id, s.totalCents)}>
-                      <Text style={{ color: colors.danger }}>Cancelar</Text>
-                    </Pressable>
+                    <Row style={{ gap: spacing.md }}>
+                      {printEnabled ? (
+                        <Pressable hitSlop={8} onPress={() => reprint(s)}>
+                          <Text style={{ color: colors.primary }}>Reimprimir</Text>
+                        </Pressable>
+                      ) : null}
+                      <Pressable hitSlop={8} onPress={() => cancelSale(s.id, s.totalCents)}>
+                        <Text style={{ color: colors.danger }}>Cancelar</Text>
+                      </Pressable>
+                    </Row>
                   </Row>
                   <Muted>{s.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}</Muted>
                 </Card>

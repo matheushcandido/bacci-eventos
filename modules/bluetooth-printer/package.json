@@ -1,0 +1,7 @@
+{
+  "name": "bluetooth-printer",
+  "version": "1.0.0",
+  "description": "Impressão ESC/POS em impressoras térmicas Bluetooth (SPP) no Android",
+  "private": true,
+  "main": "index.ts"
+}

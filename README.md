@@ -20,6 +20,18 @@ Projetos novos do Firebase só conseguem criar bucket no **Cloud Storage** no pl
 
 Com poucos eventos isso cabe com folga na cota gratuita (1 GB armazenado e 10 GB/mês de download). Se um dia o volume crescer muito, dá para trocar só o arquivo `src/lib/image.ts` para enviar a foto ao Cloudinary (plano gratuito) e guardar apenas a URL.
 
+## Impressão de tickets (Bluetooth)
+
+Ao finalizar uma venda no PDV, o app imprime **um ticket por unidade** (3 pastéis = 3 tickets), com o evento, a lanchonete, o produto, o preço, "Ticket 1 de 3", o código da venda e a data/hora.
+
+- Funciona com impressoras térmicas **genéricas de 58 mm, Bluetooth, ESC/POS** (as mais comuns, ex.: "Mini Thermal Printer", PT-210, MTP-II, Goojprt). Acentos são removidos porque cada impressora usa uma tabela de caracteres diferente.
+- **Só Android** por enquanto. No iPhone a Apple não deixa apps usarem Bluetooth "clássico"; só daria com impressoras BLE.
+- A chave **Imprimir tickets** no topo do PDV liga/desliga a impressão **neste celular**; a impressora escolhida também fica salva no aparelho.
+- Para usar: pareie a impressora nas configurações de Bluetooth do Android (senha costuma ser `0000` ou `1234`), ligue a chave no PDV, toque em **Escolher impressora** e depois em **Testar**.
+- Se a impressão falhar, a venda continua registrada e o app oferece **Tentar de novo**. Em "Últimas vendas" há **Reimprimir**.
+- **Dois caixas:** use uma impressora por celular. A impressora Bluetooth clássica aceita só uma conexão por vez.
+- O código nativo está em `modules/bluetooth-printer` (módulo Expo local, Kotlin). Por ter código nativo, é preciso gerar um novo build (`eas build`) depois desta mudança.
+
 ## Configuração (uma vez só)
 
 ### 1. Firebase
