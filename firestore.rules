@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Regras do Firestore do Bacci Eventos.
+// Só quem entrou com Google E tem o e-mail na coleção "allowlist" pode ler ou gravar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isAllowed() {
+      return signedIn() && exists(/databases/$(database)/documents/allowlist/$(myEmail()));
+    }
+
+    function validText(field, max) {
+      return request.resource.data[field] is string && request.resource.data[field].size() <= max;
+    }
+
+    // Lista de e-mails liberados. Cada pessoa pode consultar o próprio e-mail
+    // (para o app saber se ela tem acesso); quem já tem acesso gerencia a lista.
+    match /allowlist/{email} {
+      allow get: if signedIn() && email == myEmail();
+      allow read, write: if isAllowed();
+    }
+
+    match /events/{id} {
+      allow read, delete: if isAllowed();
+      allow create, update: if isAllowed()
+        && validText('name', 200)
+        && validText('description', 5000)
+        && (request.resource.data.photo == null || validText('photo', 900000))
+        && request.resource.data.startDate is timestamp
+        && request.resource.data.endDate is timestamp
+        && request.resource.data.endDate >= request.resource.data.startDate
+        && request.resource.data.schedule is list;
+    }
+
+    match /snackBars/{id} {
+      allow read, delete: if isAllowed();
+      allow create, update: if isAllowed()
+        && validText('name', 200)
+        && validText('description', 5000)
+        && request.resource.data.productIds is list;
+    }
+
+    match /products/{id} {
+      allow read, delete: if isAllowed();
+      allow create, update: if isAllowed()
+        && validText('name', 200)
+        && validText('description', 5000)
+        && request.resource.data.priceCents is int
+        && request.resource.data.priceCents >= 0;
+    }
+
+    // Vendas não podem ser editadas, só criadas ou canceladas (excluídas).
+    match /sales/{id} {
+      allow read, delete: if isAllowed();
+      allow create: if isAllowed()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.snackBarId is string
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.totalCents is int
+        && request.resource.data.totalCents >= 0
+        && request.resource.data.paymentMethod in ['dinheiro', 'pix', 'cartao'];
+      allow update: if false;
+    }
+  }
+}
